@@ -2,6 +2,37 @@
 
 A Python datalink stack for simulated aircraft and ground stations. It carries CM or AFN logon, CPDLC dialogues, and ADS-C contracts over a versioned simulator protocol. Both peers can run locally or in separate simulator processes.
 
+## Windows script
+
+`sim-datalink.pyz` is a single runnable archive. It needs Python 3.11 or later from the standard Windows installer, including its Tcl/Tk option for the HUD. Open PowerShell in the folder with the archive. Start the ground peer in one terminal and the aircraft in another.
+
+```powershell
+py -3 .\sim-datalink.pyz ground --profile fans-vdl
+py -3 .\sim-datalink.pyz start --profile fans-vdl
+```
+
+Press **Ctrl+C** to stop the process in its own terminal, or stop the aircraft from a separate terminal while it is running.
+
+```powershell
+py -3 .\sim-datalink.pyz stop
+```
+
+`stop` selects the only active local aircraft session. When several are active, use `--simulator msfs2024`, for example. If you started the aircraft with a custom `--status-file`, pass the same path to `stop`. Starting the simulator by itself leaves the datalink stopped.
+
+Each command writes a rolling diagnostic log under `%LOCALAPPDATA%\SimDatalink\logs` on Windows. Look at `aircraft.log` for connection and logon errors, `ground.log` for the listener, and `hud.log` for Windows overlay errors. The main commands accept `--log-file PATH` to override the location. macOS uses `~/Library/Logs/SimDatalink`, and Linux uses `$XDG_STATE_HOME/sim-datalink/logs` or `~/.local/state/sim-datalink/logs`.
+
+Build the archive from a checkout with `python scripts/build_package.py`. The output is `dist/sim-datalink.pyz`.
+
+## Simulator detection and cockpit status
+
+`start` and `aircraft` check for a local Microsoft Flight Simulator 2020, Microsoft Flight Simulator 2024, or X-Plane process before opening the ground link. Detection identifies the simulator and associates the display with its window. Select manually with `--simulator msfs2020`, `--simulator msfs2024`, or `--simulator xplane` when more than one is running. Without a supported running simulator, the aircraft runs standalone. `--simulator none` skips detection.
+
+On Windows a small, click-through status HUD automatically appears at the top left while the simulator is foregrounded in windowed or borderless mode. It shows connection progress, CM or AFN logon, online CPDLC and ADS-C activity, and the final disconnect or error. The HUD closes shortly after the session. Use `--hud off` to keep status out of the simulator window.
+
+X-Plane can also show a native plugin-window status panel. Install XPPython3, then copy `PI_SimDatalink.py` into the simulator's `Resources/plugins/PythonPlugins/` folder and reload the plugins or restart X-Plane. On Windows, use `--hud off` if you prefer the plugin alone. [XPPython3](https://xppython3.readthedocs.io/) · [Plugin file](integrations/xplane/PI_SimDatalink.py)
+
+Status consumers read the local snapshot at `~/.sim-datalink/status-<simulator-pid>.json`. The connector updates it from the real datalink session. The shipped scenario still uses scripted aircraft inputs and sample telemetry.
+
 ## Run a scenario
 
 Python 3.11 or later is sufficient. Run these commands from the repository root.
