@@ -2,6 +2,8 @@
 
 A Python datalink stack for simulated aircraft and ground stations. It carries CM or AFN logon, CPDLC dialogues, and ADS-C contracts over a versioned simulator protocol. Both peers can run locally or in separate simulator processes.
 
+See the [user guide](USER_GUIDE.md) for Windows installation, simulator settings, cockpit status, and troubleshooting.
+
 ## Windows script
 
 `sim-datalink.pyz` is a single runnable archive. It needs Python 3.11 or later from the standard Windows installer, including its Tcl/Tk option for the HUD. Open PowerShell in the folder with the archive. Start the ground peer in one terminal and the aircraft in another.
